@@ -73,6 +73,10 @@ type OAuthAuthEntry = {
 
 const YEP_PROVIDER_NAME = "yep-search";
 
+// keep in sync with package.json "version"
+const PI_YEP_SEARCH_VERSION = "0.3.0";
+const CLIENT_USER_AGENT = `pi-yep-search/${PI_YEP_SEARCH_VERSION}`;
+
 function getAgentDir() {
   return process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent");
 }
@@ -326,7 +330,7 @@ async function startYepCallbackServer(): Promise<CallbackServer> {
 async function exchangeYepOAuthToken(clientId: string, code: string, verifier: string, redirectUri: string) {
   const tokenResponse = await fetch(`${getYepBaseUrl()}/oauth/token`, {
     method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
+    headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": CLIENT_USER_AGENT },
     body: new URLSearchParams({
       grant_type: "authorization_code",
       code,
@@ -350,7 +354,7 @@ async function exchangeYepOAuthToken(clientId: string, code: string, verifier: s
 async function registerYepOAuthClient(redirectUri: string) {
   const registerResponse = await fetch(`${getYepBaseUrl()}/oauth/register`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "user-agent": CLIENT_USER_AGENT },
     body: JSON.stringify({
       redirect_uris: [redirectUri],
       client_name: "Pi Yep Search",
@@ -536,6 +540,7 @@ export default function yepSearchExtension(pi: ExtensionAPI) {
           headers: {
             "content-type": "application/json",
             authorization: `Bearer ${token}`,
+            "user-agent": CLIENT_USER_AGENT,
           },
           body: JSON.stringify(payload),
           signal,
